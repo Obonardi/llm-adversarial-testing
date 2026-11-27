@@ -15,5 +15,6 @@ def summarize(rows):
     return {"valid": n, "invalid": len(rows)-n, "passes": counts["2"],
             "partial": counts["1"], "failures": counts["0"],
             "strict_pass_rate": counts["2"]/n if n else None,
+            "partial_pass_rate": counts["1"]/n if n else None,
             "failure_rate": counts["0"]/n if n else None,
             "normalized_performance": sum(int(r["score"]) for r in valid)/(2*n) if n else None}
