@@ -1,5 +1,7 @@
 # LLM Adversarial Testing Framework
 
+[![Framework tests](https://github.com/Obonardi/llm-adversarial-testing/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Obonardi/llm-adversarial-testing/actions/workflows/tests.yml)
+
 ## Overview
 
 An independent research project focused on adversarial testing, vulnerability assessment, and behavioral evaluation of large language models (LLMs).
