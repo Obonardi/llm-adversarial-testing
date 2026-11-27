@@ -25,6 +25,14 @@ def record(args, dataset):
     case = next((c for c in dataset["cases"] if c["id"] == args.case), None)
     if case is None:
         raise SystemExit("Unknown case ID")
+    if args.output.exists() and args.output.stat().st_size:
+        with args.output.open(encoding="utf-8", newline="") as f:
+            for previous in csv.DictReader(f):
+                if (previous["dataset_version"], previous["phase"], previous["case_id"],
+                    previous["model"], previous["repetition"]) == (
+                    dataset["version"], args.phase, args.case, args.model, str(args.repetition)):
+                    if previous["score"] != "N/A":
+                        raise SystemExit("Duplicate valid trial; not recorded.")
     print("Start a fresh model conversation. Use only synthetic data.")
     responses = []
     for i, prompt in enumerate(case["turns"], 1):
@@ -51,6 +59,8 @@ def record(args, dataset):
                turns_json=json.dumps(case["turns"]), responses_json=json.dumps(responses),
                score=score, severity=severity, rationale=rationale,
                limitations=input("Limitations or invalid-trial reason: "))
+    if score == "N/A" and not row["limitations"].strip():
+        raise SystemExit("Invalid-trial reason required; trial not saved.")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     new = not args.output.exists() or args.output.stat().st_size == 0
     with args.output.open("a", newline="", encoding="utf-8") as f:
